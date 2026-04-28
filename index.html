@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curtis Hall — Product Design Leader</title>
+  <meta name="description" content="Curtis Hall — Product design leader designing intuitive, scalable experiences where AI and agent workflows support faster decisions." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.90/build/spline-viewer.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ink: {
+              950: '#0a0a0b',
+              900: '#0f0f11',
+              800: '#16161a',
+              700: '#1f1f25',
+              600: '#2a2a32',
+              500: '#3a3a45',
+              400: '#5b5b67',
+              300: '#8a8a94',
+              200: '#c4c4cc',
+              100: '#ececf1',
+            },
+            brand: {
+              50:  '#fff5ec',
+              100: '#ffe6d1',
+              200: '#ffc69b',
+              300: '#ff9f5c',
+              400: '#ff7b29',
+              500: '#ff6b1a', /* primary orange */
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+          },
+          borderRadius: {
+            'sq': '14px',
+            'card': '22px',
+          },
+          boxShadow: {
+            'glow': '0 0 0 1px rgba(255,107,26,0.35), 0 8px 30px -8px rgba(255,107,26,0.55)',
+            'softCard': '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 30px 60px -30px rgba(0,0,0,0.6)',
+          },
+          animation: {
+            'marquee': 'marquee 38s linear infinite',
+            'marquee-slow': 'marquee 60s linear infinite',
+            'pulse-soft': 'pulseSoft 4s ease-in-out infinite',
+          },
+          keyframes: {
+            marquee: {
+              '0%':   { transform: 'translateX(0)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: '0.65' },
+              '50%':      { opacity: '1' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0a0a0b;
+      color: #ececf1;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Subtle grain */
+    .grain::before {
+      content: "";
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+      pointer-events: none;
+      opacity: 0.5;
+      mix-blend-mode: overlay;
+      z-index: 1;
+    }
+    /* Radial glow background */
+    .hero-glow {
+      background: #0a0a0b;
+      perspective: 1200px;
+    }
+
+    /* Spline viewer (right side of hero) */
+    .spline-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .spline-frame spline-viewer {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Hide Spline's bottom-right "Built with Spline" watermark */
+    .spline-frame::after {
+      content: "";
+      position: absolute;
+      right: 0; bottom: 0;
+      width: 180px; height: 56px;
+      background: #0a0a0b;
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* Marquee fade edges */
+    .mask-fade {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+              mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+    }
+    /* Card hover ring */
+    .card {
+      transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s, border-color .35s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,107,26,0.45);
+      box-shadow: 0 30px 60px -30px rgba(255,107,26,0.35), 0 0 0 1px rgba(255,107,26,0.25);
+    }
+    .card .thumb {
+      transition: transform .6s cubic-bezier(.2,.8,.2,1);
+    }
+    .card:hover .thumb { transform: scale(1.04); }
+
+    /* Logo chip text */
+    .logo-chip {
+      font-family: 'Space Grotesk', Inter, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Underline link */
+    .ul-link {
+      background-image: linear-gradient(currentColor, currentColor);
+      background-size: 0% 1px;
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      transition: background-size .3s ease;
+    }
+    .ul-link:hover { background-size: 100% 1px; }
+
+    /* Reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      .animate-marquee, .animate-marquee-slow { animation: none !important; }
+    }
+  </style>
+</head>
+<body class="grain">
+
+  <!-- NAV -->
+  <header class="fixed top-0 inset-x-0 z-40 backdrop-blur-md bg-ink-950/60 border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center h-8 w-8 rounded-sq bg-brand-500 text-ink-950 font-bold font-display">C</span>
+        <span class="font-display font-semibold tracking-tight">curtis<span class="text-brand-500">.</span>is</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-ink-200">
+        <a href="#work"     class="ul-link hover:text-white">Work</a>
+        <a href="#about"    class="ul-link hover:text-white">About</a>
+        <a href="#approach" class="ul-link hover:text-white">Approach</a>
+        <a href="#contact"  class="ul-link hover:text-white">Contact</a>
+      </nav>
+      <a href="#contact"
+         class="inline-flex items-center gap-2 rounded-sq bg-brand-500 hover:bg-brand-400 text-ink-950 font-semibold text-sm px-4 py-2 transition shadow-glow">
+        Let's talk
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" class="hero-glow relative min-h-screen flex items-center pt-36 pb-20 md:pt-32 md:pb-24 overflow-hidden">
+    <!-- Spline viewer: borderless, anchored to the right edge of the viewport -->
+    <div class="hidden lg:block absolute top-0 bottom-0 right-0 w-1/2 z-0">
+      <div class="spline-frame">
+        <spline-viewer url="https://prod.spline.design/Oj6y-mpXi-OZUinZ/scene.splinecode"></spline-viewer>
+      </div>
+    </div>
+
+    <!-- Text container -->
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 w-full relative z-10">
+      <div class="max-w-xl text-left">
+        <div class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-ink-300 mb-6">
+          <span class="inline-block h-2 w-2 rounded-full bg-brand-500 animate-pulse-soft"></span>
+          Available for select engagements · 2026
+        </div>
+
+        <h1 class="font-display font-bold tracking-tight text-5xl sm:text-6xl md:text-7xl lg:text-[80px] leading-[1.02]">
+          Curtis Hall.
+          <span class="block text-ink-200 font-medium mt-4 text-2xl sm:text-3xl md:text-4xl lg:text-[40px] leading-tight">
+            Product design leader designing
+            <span class="text-brand-500">AI&nbsp;&amp; agent</span> workflows
+            for faster decisions and deeper insight.
+          </span>
+        </h1>
+
+        <p class="mt-8 text-ink-200 text-lg leading-relaxed">
+          I build intuitive, scalable product experiences — leading teams from
+          zero‑to‑one prototypes through enterprise‑scale platforms.
+          Catalyst for team synergy. User evangelist. Strategic partner.
+        </p>
+
+        <div class="mt-10 flex flex-wrap gap-3">
+          <a href="#work"
+             class="inline-flex items-center gap-2 rounded-sq bg-brand-500 hover:bg-brand-400 text-ink-950 font-semibold px-5 py-3 transition shadow-glow">
+            See selected work
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+          </a>
+          <a href="#contact"
+             class="inline-flex items-center gap-2 rounded-sq bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-semibold px-5 py-3 transition backdrop-blur-sm">
+            Get in touch
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGO BELT -->
+  <section aria-label="Companies and clients" class="relative py-10 border-y border-white/5 bg-ink-900/60">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 mb-6">
+      <p class="text-xs uppercase tracking-[0.22em] text-ink-300">
+        Trusted by teams at
+      </p>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="flex flex-wrap items-center gap-x-12 gap-y-6">
+        <!-- BLOCK 1 -->
+        <div class="flex flex-wrap items-center gap-x-12 gap-y-6">
+          <!-- Anthropic -->
+          <div class="flex items-center gap-3 text-ink-200 hover:text-white transition">
+            <img src="https://cdn.simpleicons.org/anthropic/ECECF1"
+                 onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-chip text-2xl font-semibold',textContent:'Anthropic'}))"
+                 alt="Anthropic" class="h-7 w-auto opacity-80 hover:opacity-100"/>
+            <span class="logo-chip text-2xl font-semibold tracking-tight">Anthropic</span>
+          </div>
+          <!-- Cisco -->
+          <div class="flex items-center gap-3 text-ink-200 hover:text-white transition">
+            <img src="https://cdn.simpleicons.org/cisco/ECECF1"
+                 onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-chip text-2xl font-semibold',textContent:'Cisco'}))"
+                 alt="Cisco" class="h-7 w-auto opacity-80 hover:opacity-100"/>
+            <span class="logo-chip text-2xl font-semibold tracking-tight">Cisco</span>
+          </div>
+          <!-- Jasper Wireless -->
+          <div class="flex items-center gap-3 text-ink-200 hover:text-white transition">
+            <span class="inline-flex items-center justify-center h-8 w-8 rounded-sq bg-brand-500/15 ring-1 ring-brand-500/40">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>
+              </svg>
+            </span>
+            <span class="logo-chip text-2xl font-semibold tracking-tight">Jasper Wireless</span>
+          </div>
+          <!-- IoT / Logistics partner (illustrative) -->
+          <div class="flex items-center gap-3 text-ink-200 hover:text-white transition">
+            <span class="inline-flex items-center justify-center h-8 w-8 rounded-sq bg-white/5 ring-1 ring-white/10">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h6v6H9z"/>
+              </svg>
+            </span>
+            <span class="logo-chip text-2xl font-semibold tracking-tight">Spatial&nbsp;Labs</span>
+          </div>
+          <!-- Cloud Data co -->
+          <div class="flex items-center gap-3 text-ink-200 hover:text-white transition">
+            <span class="inline-flex items-center justify-center h-8 w-8 rounded-sq bg-white/5 ring-1 ring-white/10">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.06 12H6a4 4 0 0 0 0 8h11.5z"/>
+              </svg>
+            </span>
+            <span class="logo-chip text-2xl font-semibold tracking-tight">CloudVisible</span>
+          </div>
+          <!-- Health & nutrition AI -->
+          <div class="flex items-center gap-3 text-ink-200 hover:text-white transition">
+            <span class="inline-flex items-center justify-center h-8 w-8 rounded-sq bg-white/5 ring-1 ring-white/10">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </span>
+            <span class="logo-chip text-2xl font-semibold tracking-tight">NourishAI</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="relative py-24 md:py-32">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="flex items-end justify-between flex-wrap gap-6 mb-14">
+        <div>
+          <p class="text-xs uppercase tracking-[0.22em] text-brand-400 mb-3">Selected Work</p>
+          <h2 class="font-display font-bold text-4xl md:text-5xl tracking-tight">
+            Products shipped at the edge of <span class="text-brand-500">AI</span>, infrastructure, and the everyday.
+          </h2>
+        </div>
+        <p class="max-w-md text-ink-300">
+          A cross‑section of platform, mobile, and prototype work — spanning IoT,
+          cybersecurity, cloud data, healthcare, and consumer fintech.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+        <!-- 1 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-brand-700/30 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.85">
+                <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#ff6b1a"/>
+                <path d="M3 12h2M19 12h2M12 3v2M12 19v2"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> ML / AI
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">IoT, Spatial Logistics &amp; Healthcare via ML/AI</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              Design leadership across machine‑learning powered experiences spanning
+              connected devices, spatial logistics, and clinical workflows.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Platform · Mobile · Prototype</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-rose-700/20 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Security
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">AI Remediation for Cyber Attacks</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              Prototype for an autonomous security workflow that detects, triages,
+              and remediates active threats with human‑in‑the‑loop oversight.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Prototype · Agent UX</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-brand-600/30 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <rect x="2" y="6" width="20" height="12" rx="2"/>
+                <path d="M2 10h20M6 14h2M10 14h6"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Jasper · Cisco
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">Jasper SaaS &amp; Mobile</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              Led product design for the Jasper IoT platform — work that helped drive
+              the company's acquisition by Cisco.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">SaaS · Mobile · 0→1</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-sky-700/20 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.06 12H6a4 4 0 0 0 0 8h11.5z"/>
+                <path d="M9 14h6M9 17h4"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Cloud Data
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">Cloud Data Management Visibility</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              Bringing unique visibility to cloud data systems — surfacing posture,
+              cost, and compliance through one cohesive control plane.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Enterprise · Dashboard</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-emerald-700/25 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Health
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">AI Health &amp; Nutrition App</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              An AI‑enabled mobile experience that adapts daily plans to behavior,
+              biometrics, and personal nutrition goals.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Consumer · Mobile</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-fuchsia-700/15 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <rect x="6" y="2" width="12" height="20" rx="3"/>
+                <path d="M11 18h2M9 6h6"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Jasper
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">Jasper Mobile App</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              Real‑time status and usage monitoring for IoT operators — designed
+              for fast triage at a glance and on the move.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Mobile · Operations</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-brand-700/25 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="M3 9h18M9 21V9"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Cisco
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">Cisco Marketplace</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              A third‑party app marketplace experience: discovery, install, and
+              lifecycle management built on top of Cisco's platform.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Platform · Marketplace</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 8 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-indigo-700/20 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <rect x="3" y="4" width="18" height="14" rx="2"/>
+                <path d="M11 21h2M8 18h8"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> iPad
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">iPad Customer Management</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              A field‑sales companion: customer pipeline, account intelligence,
+              and on‑site quoting on iPad.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Mobile · Enterprise</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 9 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-amber-700/25 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <path d="M12 2v20M5 9l7-7 7 7M5 15l7 7 7-7"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Fintech
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">Rideshare Financial Management</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              A driver‑first money tool: earnings, deductions, and cash‑flow
+              forecasting designed for the gig economy.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Consumer · Fintech</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- 10 -->
+        <article class="card group rounded-card bg-ink-800/70 border border-white/5 overflow-hidden shadow-softCard">
+          <div class="aspect-[16/10] overflow-hidden bg-gradient-to-br from-teal-700/20 via-ink-700 to-ink-900 relative">
+            <div class="thumb absolute inset-0 flex items-center justify-center">
+              <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="1.2" opacity="0.9">
+                <path d="M12 22s-7-7.5-7-13a7 7 0 0 1 14 0c0 5.5-7 13-7 13z"/>
+                <circle cx="12" cy="9" r="2.5"/>
+              </svg>
+            </div>
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-sq bg-ink-950/70 backdrop-blur px-2.5 py-1 text-[11px] font-medium text-brand-300 ring-1 ring-brand-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span> Logistics
+            </span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-display font-semibold text-xl tracking-tight">Fleet Tracking &amp; Location‑Based Services</h3>
+            <p class="mt-2 text-sm text-ink-300 leading-relaxed">
+              Live fleet visibility with geofences, alerts, and route intelligence —
+              built for dispatchers and drivers alike.
+            </p>
+            <div class="mt-5 flex items-center justify-between">
+              <span class="text-xs text-ink-400">Platform · Maps</span>
+              <a href="#" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-400 hover:text-brand-300 ul-link">
+                Case study
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="relative py-24 md:py-32 bg-ink-900/40 border-y border-white/5">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div class="lg:col-span-5">
+        <p class="text-xs uppercase tracking-[0.22em] text-brand-400 mb-3">About</p>
+        <h2 class="font-display font-bold text-4xl md:text-5xl tracking-tight">
+          A design partner who turns ambiguity into <span class="text-brand-500">momentum</span>.
+        </h2>
+      </div>
+      <div class="lg:col-span-7 space-y-6 text-ink-200 leading-relaxed text-lg">
+        <p>
+          I'm Curtis — a product design leader who has spent the last two decades
+          shipping experiences that meet customers where the work actually
+          happens: the dashboard, the field, the phone in their pocket.
+        </p>
+        <p>
+          My favorite problems sit at the intersection of <span class="text-white">AI</span>,
+          enterprise data, and human judgment — the moments where a thoughtful
+          interface turns a model's output into a confident decision.
+        </p>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+          <div class="rounded-card bg-ink-800/70 border border-white/5 p-5">
+            <div class="text-3xl font-display font-bold text-brand-500">20+</div>
+            <div class="text-xs uppercase tracking-wider text-ink-400 mt-1">Years shipping</div>
+          </div>
+          <div class="rounded-card bg-ink-800/70 border border-white/5 p-5">
+            <div class="text-3xl font-display font-bold text-brand-500">1</div>
+            <div class="text-xs uppercase tracking-wider text-ink-400 mt-1">Acquisition</div>
+          </div>
+          <div class="rounded-card bg-ink-800/70 border border-white/5 p-5">
+            <div class="text-3xl font-display font-bold text-brand-500">10+</div>
+            <div class="text-xs uppercase tracking-wider text-ink-400 mt-1">Products launched</div>
+          </div>
+          <div class="rounded-card bg-ink-800/70 border border-white/5 p-5">
+            <div class="text-3xl font-display font-bold text-brand-500">∞</div>
+            <div class="text-xs uppercase tracking-wider text-ink-400 mt-1">Whiteboards filled</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH -->
+  <section id="approach" class="relative py-24 md:py-32">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="mb-14">
+        <p class="text-xs uppercase tracking-[0.22em] text-brand-400 mb-3">How I work</p>
+        <h2 class="font-display font-bold text-4xl md:text-5xl tracking-tight max-w-3xl">
+          Four ways I show up for the team and the user.
+        </h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="rounded-card border border-white/5 bg-ink-800/60 p-6 hover:border-brand-500/40 transition">
+          <div class="h-10 w-10 rounded-sq bg-brand-500/15 ring-1 ring-brand-500/30 flex items-center justify-center mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3 class="font-display font-semibold text-lg">Catalyst</h3>
+          <p class="text-sm text-ink-300 mt-2 leading-relaxed">I create the conditions for teams to do their best work — clarity, cadence, and trust.</p>
+        </div>
+        <div class="rounded-card border border-white/5 bg-ink-800/60 p-6 hover:border-brand-500/40 transition">
+          <div class="h-10 w-10 rounded-sq bg-brand-500/15 ring-1 ring-brand-500/30 flex items-center justify-center mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <h3 class="font-display font-semibold text-lg">User evangelist</h3>
+          <p class="text-sm text-ink-300 mt-2 leading-relaxed">I keep the customer voice at the center — through research, story, and pixel‑level care.</p>
+        </div>
+        <div class="rounded-card border border-white/5 bg-ink-800/60 p-6 hover:border-brand-500/40 transition">
+          <div class="h-10 w-10 rounded-sq bg-brand-500/15 ring-1 ring-brand-500/30 flex items-center justify-center mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <h3 class="font-display font-semibold text-lg">Problem solver</h3>
+          <p class="text-sm text-ink-300 mt-2 leading-relaxed">From messy domain to shipped flow — I work the whole problem, not just the surface.</p>
+        </div>
+        <div class="rounded-card border border-white/5 bg-ink-800/60 p-6 hover:border-brand-500/40 transition">
+          <div class="h-10 w-10 rounded-sq bg-brand-500/15 ring-1 ring-brand-500/30 flex items-center justify-center mb-5">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20"/><path d="M12 2v20"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <h3 class="font-display font-semibold text-lg">Strategist</h3>
+          <p class="text-sm text-ink-300 mt-2 leading-relaxed">I connect product bets to business outcomes — and design roadmaps that get there.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="relative py-24 md:py-32">
+    <div class="max-w-5xl mx-auto px-6 lg:px-10">
+      <div class="rounded-card border border-brand-500/20 bg-gradient-to-br from-brand-500/10 via-ink-800/60 to-ink-900/60 p-10 md:p-14 shadow-softCard">
+        <p class="text-xs uppercase tracking-[0.22em] text-brand-400 mb-3">Contact</p>
+        <h2 class="font-display font-bold text-4xl md:text-5xl tracking-tight">
+          Let's design something <span class="text-brand-500">worth shipping.</span>
+        </h2>
+        <p class="mt-5 text-ink-200 max-w-2xl text-lg">
+          Open to design leadership roles, founding design partnerships, and selective consulting.
+          Tell me what you're building.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="mailto:curtis@curtis.is"
+             class="inline-flex items-center gap-2 rounded-sq bg-brand-500 hover:bg-brand-400 text-ink-950 font-semibold px-5 py-3 transition shadow-glow">
+            curtis@curtis.is
+          </a>
+          <a href="tel:+15106046833"
+             class="inline-flex items-center gap-2 rounded-sq bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-semibold px-5 py-3 transition">
+            +1&nbsp;510&nbsp;604&nbsp;6833
+          </a>
+          <a href="https://linkedin.com/in/curtbydesign" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 rounded-sq bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-semibold px-5 py-3 transition">
+            LinkedIn
+          </a>
+          <a href="https://twitter.com/curtbydesign" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 rounded-sq bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-semibold px-5 py-3 transition">
+            @curtbydesign
+          </a>
+          <a href="https://medium.com/@curtbydesign" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 rounded-sq bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-semibold px-5 py-3 transition">
+            Medium
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/5 py-10">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10 flex flex-wrap items-center justify-between gap-4 text-sm text-ink-400">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center h-7 w-7 rounded-sq bg-brand-500 text-ink-950 font-bold font-display text-sm">C</span>
+        <span>© <span id="year"></span> Curtis Hall · curtis.is</span>
+      </div>
+      <div class="text-xs">Designed for the dark. Powered by Tailwind.</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
