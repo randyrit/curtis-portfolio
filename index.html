@@ -156,6 +156,38 @@
     @media (prefers-reduced-motion: reduce) {
       .animate-marquee, .animate-marquee-slow { animation: none !important; }
     }
+
+    /* Page grid background (everything below hero) with hover spotlight */
+    .grid-bg {
+      position: relative;
+      --gx: 50%;
+      --gy: 50%;
+      --grid-size: 56px;
+      background-color: #0a0a0b;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+    }
+    /* Spotlight layer: brighter grid revealed under cursor */
+    .grid-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.55) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+      -webkit-mask-image: radial-gradient(circle 320px at var(--gx) var(--gy), #000 0%, rgba(0,0,0,0.6) 35%, transparent 70%);
+              mask-image: radial-gradient(circle 320px at var(--gx) var(--gy), #000 0%, rgba(0,0,0,0.6) 35%, transparent 70%);
+      opacity: 0;
+      transition: opacity .25s ease;
+    }
+    .grid-bg.is-hovered::before { opacity: 1; }
+    /* Make sure children sit above the spotlight overlay */
+    .grid-bg > * { position: relative; z-index: 1; }
   </style>
 </head>
 <body class="grain">
@@ -227,6 +259,9 @@
       </div>
     </div>
   </section>
+
+  <!-- GRID BG WRAPPER (everything below hero) -->
+  <div class="grid-bg">
 
   <!-- LOGO BELT -->
   <section aria-label="Companies and clients" class="relative py-10 border-y border-white/5 bg-ink-900/60">
@@ -740,8 +775,21 @@
     </div>
   </footer>
 
+  </div><!-- /grid-bg -->
+
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Grid spotlight: track pointer position over the grid-bg wrapper
+    document.querySelectorAll('.grid-bg').forEach((el) => {
+      el.addEventListener('pointerenter', () => el.classList.add('is-hovered'));
+      el.addEventListener('pointerleave', () => el.classList.remove('is-hovered'));
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--gx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--gy', (e.clientY - r.top) + 'px');
+      });
+    });
   </script>
 </body>
 </html>
